@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>{% if edit %}✏️ Edit Details for {{ patient.name }}{% else %}➕ Add Patient Details for {{ patient.name }}{% endif %}</h1>
+
+<div class="card" style="max-width: 700px;">
+<form method="POST">
+
+    <!-- Personal Info Section -->
+    <h3 style="color: var(--accent); margin-top: 0;">👤 Personal Information</h3>
+    
+    <div>
+        <label for="admitted_date">📅 Admission Date</label>
+        <input type="date" id="admitted_date" name="admitted_date" value="{{ details.admitted_date if details else '' }}" required>
+    </div>
+
+    <div>
+        <div class="radio-group">
+            <label>👥 Gender</label>
+            <input type="radio" id="male" name="gender" value="Male" required {% if details and details.gender == 'Male' %}checked{% endif %}>
+            <label for="male" class="radio-btn">Male</label>
+            <input type="radio" id="female" name="gender" value="Female" required {% if details and details.gender == 'Female' %}checked{% endif %}>
+            <label for="female" class="radio-btn">Female</label>
+            <input type="radio" id="other" name="gender" value="Other" required {% if details and details.gender == 'Other' %}checked{% endif %}>
+            <label for="other" class="radio-btn">Other</label>
+        </div>
+    </div>
+
+    <div>
+        <label for="phone">📱 Phone Number (10 digits)</label>
+        <input type="tel" id="phone" name="phone" placeholder="10 digit phone number" pattern="[0-9]{10}" title="10 digit phone number" value="{{ details.phone if details else '' }}" required>
+    </div>
+
+    <div>
+        <label for="address">📍 Address</label>
+        <textarea id="address" name="address" placeholder="Enter full address..." required>{{ details.address if details else '' }}</textarea>
+    </div>
+
+    <div>
+        <div class="radio-group">
+            <label>🩸 Blood Group</label>
+            <input type="radio" id="a+" name="blood_group" value="A+" required {% if details and details.blood_group == 'A+' %}checked{% endif %}>
+            <label for="a+" class="radio-btn">A+</label>
+            <input type="radio" id="a-" name="blood_group" value="A-" required {% if details and details.blood_group == 'A-' %}checked{% endif %}>
+            <label for="a-" class="radio-btn">A-</label>
+            <input type="radio" id="b+" name="blood_group" value="B+" required {% if details and details.blood_group == 'B+' %}checked{% endif %}>
+            <label for="b+" class="radio-btn">B+</label>
+            <input type="radio" id="b-" name="blood_group" value="B-" required {% if details and details.blood_group == 'B-' %}checked{% endif %}>
+            <label for="b-" class="radio-btn">B-</label>
+            <input type="radio" id="ab+" name="blood_group" value="AB+" required {% if details and details.blood_group == 'AB+' %}checked{% endif %}>
+            <label for="ab+" class="radio-btn">AB+</label>
+            <input type="radio" id="ab-" name="blood_group" value="AB-" required {% if details and details.blood_group == 'AB-' %}checked{% endif %}>
+            <label for="ab-" class="radio-btn">AB-</label>
+            <input type="radio" id="o+" name="blood_group" value="O+" required {% if details and details.blood_group == 'O+' %}checked{% endif %}>
+            <label for="o+" class="radio-btn">O+</label>
+            <input type="radio" id="o-" name="blood_group" value="O-" required {% if details and details.blood_group == 'O-' %}checked{% endif %}>
+            <label for="o-" class="radio-btn">O-</label>
+        </div>
+    </div>
+
+    <!-- Medical Info Section -->
+    <h3 style="color: var(--accent);">🏥 Medical Information</h3>
+
+    <div>
+        <label for="handling_doctor">👨‍⚕️ Handling Doctor Name</label>
+        <input type="text" id="handling_doctor" name="handling_doctor" placeholder="Enter doctor's name" value="{{ details.handling_doctor if details else '' }}" required>
+    </div>
+
+    <div>
+        <label for="disease_name">🦠 Disease Name</label>
+        <input type="text" id="disease_name" name="disease_name" placeholder="Enter disease name" value="{{ details.disease_name if details else '' }}" required>
+    </div>
+
+    <div>
+        <label for="treatments">💊 Treatments</label>
+        <textarea id="treatments" name="treatments" placeholder="List treatments (comma-separated or line-break separated)">{{ details.treatments if details else '' }}</textarea>
+    </div>
+
+    <div>
+        <label for="medicines">💉 Medicines</label>
+        <textarea id="medicines" name="medicines" placeholder="List medicines with doses and frequency">{{ details.medicines if details else '' }}</textarea>
+    </div>
+
+    <!-- Financial Section -->
+    <h3 style="color: var(--accent);">💰 Financial Information</h3>
+
+    <div>
+        <label for="fees_paid">💵 Fees Paid</label>
+        <select name="fees_paid" id="fees_paid" required>
+            <option value="" {% if not details or not details.fees_paid %}selected{% endif %}>-- Select Status --</option>
+            <option value="Yes" {% if details and details.fees_paid == 'Yes' %}selected{% endif %}>✓ Yes, Paid</option>
+            <option value="No" {% if details and details.fees_paid == 'No' %}selected{% endif %}>✗ No, Pending</option>
+        </select>
+    </div>
+
+    <button class="btn-primary">
+        {% if edit %}💾 Update Details{% else %}💾 Save Details{% endif %}
+    </button>
+
+    <a href="{{ url_for('view_details', id=patient.id) }}" class="btn-outline" style="display: block; text-align: center; margin-top: 1rem;">← Back to Details</a>
+</form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>🗑️ Deleted Patients</h1>
+
+<!-- Deleted Patients Table -->
+<div class="card">
+    <h2>📋 Deleted Patient Records</h2>
+
+    {% if patients %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Deleted Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for p in patients %}
+                <tr class="deleted-row">
+                    <td><strong>{{ p.name }}</strong></td>
+                    <td>{{ p.age }} yrs</td>
+                    <td>
+                        {% if p.deleted_at %}
+                            {{ p.deleted_at.strftime('%Y-%m-%d %H:%M') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('restore_patient', id=p.id) }}" class="btn-success" title="Restore Patient">
+                                ↩️ Restore
+                            </a>
+                            <a href="#" class="btn-danger" onclick="openPermanentDeleteModal('{{ url_for('permanent_delete_patient', id=p.id) }}'); return false;" title="Permanently Delete">
+                                🔥 Delete Permanently
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">✅</div>
+        <div class="empty-state-title">No Deleted Patients</div>
+        <div class="empty-state-text">All your patient records are safe and active.</div>
+        <a href="{{ url_for('dashboard') }}" style="color: var(--accent); text-decoration: none;">← Back to Dashboard</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Pagination -->
+{% if patients %}
+<div class="pagination">
+    {% set prev_page = current_page - 1 if current_page > 1 else 1 %}
+    {% set next_page = current_page + 1 if current_page < total_pages else total_pages %}
+
+    <a href="{{ url_for('deleted_patients', page=prev_page) }}" 
+       class="btn-outline {% if current_page == 1 %}btn-disabled{% endif %}" 
+       {% if current_page == 1 %}aria-disabled="true" tabindex="-1"{% endif %}>
+        ⏮ Previous
+    </a>
+    <span class="page-meta">Page <strong>{{ current_page }}</strong> of <strong>{{ total_pages }}</strong></span>
+    <a href="{{ url_for('deleted_patients', page=next_page) }}" 
+       class="btn-outline {% if current_page == total_pages %}btn-disabled{% endif %}" 
+       {% if current_page == total_pages %}aria-disabled="true" tabindex="-1"{% endif %}>
+        Next ⏭
+    </a>
+</div>
+{% endif %}
+
+<!-- Permanent Delete Confirmation Modal -->
+<div id="permanentDeleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>⚠️ Permanent Delete</h2>
+            <button class="modal-close" onclick="closePermanentDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p><strong>WARNING:</strong> This will permanently delete this patient from the system. This action cannot be undone!</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline" onclick="closePermanentDeleteModal()">Cancel</button>
+            <a id="permanentDeleteConfirmBtn" href="#" class="btn-danger">Delete Permanently</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPermanentDeleteModal(deleteUrl) {
+        document.getElementById('permanentDeleteConfirmBtn').href = deleteUrl;
+        document.getElementById('permanentDeleteModal').classList.add('show');
+    }
+
+    function closePermanentDeleteModal() {
+        document.getElementById('permanentDeleteModal').classList.remove('show');
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('permanentDeleteModal');
+        if (event.target === modal) {
+            closePermanentDeleteModal();
+        }
+    }
+</script>
+
+{% endblock %}

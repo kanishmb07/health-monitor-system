@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{% if edit %}✏️ Edit Patient{% else %}➕ Add New Patient{% endif %}</h1>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        <div>
+            <label for="name">👤 Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter patient full name" value="{{ patient.name if patient else '' }}" required>
+        </div>
+
+        <div>
+            <label for="age">🎂 Age (1-150 years)</label>
+            <input type="number" id="age" name="age" placeholder="Enter age" min="1" max="150" value="{{ patient.age if patient else '' }}" required>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            {% if edit %}💾 Update Patient{% else %}➕ Create Patient{% endif %}
+        </button>
+        
+        {% if edit %}
+        <a href="{{ url_for('patient_detail', id=patient.id) }}" class="btn-outline" style="display: block; text-align: center; margin-top: 1rem;">← Cancel</a>
+        {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn-outline" style="display: block; text-align: center; margin-top: 1rem;">← Back to Dashboard</a>
+        {% endif %}
+    </form>
+</div>
+
+{% endblock %}

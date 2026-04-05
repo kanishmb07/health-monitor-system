@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{% if edit %}✏️ Edit Record for {{ patient.name }}{% else %}➕ Add New Record for {{ patient.name }}{% endif %}</h1>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        <div>
+            <label for="hr">❤️ Heart Rate (1-300 bpm)</label>
+            <input type="number" id="hr" name="hr" placeholder="Enter heart rate (bpm)" min="1" max="300" value="{{ record.hr if record else '' }}" required>
+        </div>
+
+        <div>
+            <label for="bp">🩸 Blood Pressure (1-300 mmHg)</label>
+            <input type="number" id="bp" name="bp" placeholder="Enter BP (mmHg)" min="1" max="300" value="{{ record.bp if record else '' }}" required>
+        </div>
+
+        <div>
+            <label for="notes">📝 Notes (Optional)</label>
+            <textarea id="notes" name="notes" placeholder="Add any additional observations or notes...">{{ record.notes if record else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">
+            {% if edit %}💾 Update Record{% else %}💾 Save Record{% endif %}
+        </button>
+
+        <a href="{{ url_for('patient_detail', id=patient.id) }}" class="btn-outline" style="display: block; text-align: center; margin-top: 1rem;">← Back to Patient</a>
+    </form>
+</div>
+
+{% endblock %}
